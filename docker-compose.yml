@@ -1,16 +1,54 @@
+version: '3.8'
+
 services:
-  db:
-    image: postgres:15
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: paradigms-postgres
     restart: always
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: photodb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: gallery_db
     ports:
       - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - paradigms-network
 
-  adminer: # Interface visuelle pour voir ta base de données
-    image: adminer
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: paradigms-backend
+    restart: always
+    environment:
+      DATABASE_URL: "postgresql://myuser:mypassword@postgres-db:5432/gallery_db?schema=public"
+      JWT_SECRET: "super-secret-key-isen"
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres-db
+    networks:
+      - paradigms-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: paradigms-frontend
     restart: always
     ports:
-      - "8080:8080"
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - paradigms-network
+
+volumes:
+  postgres_data:
+
+networks:
+  paradigms-network:
+    driver: bridge
