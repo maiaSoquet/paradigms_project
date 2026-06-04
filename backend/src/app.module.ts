@@ -5,6 +5,7 @@ import { join } from 'node:path'; // Modern Node.js prefix standard
 import { AuthModule } from './auth/auth.module';
 import { PhotosModule } from './photos/photos.module';
 import { PrismaService } from './prisma.service';
+import { PrometheusModule } from '@willsoto/nestjs-prometheus';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { PrismaService } from './prisma.service';
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
     }),
+    PrometheusModule.register(),
     AuthModule,
     PhotosModule,
   ],

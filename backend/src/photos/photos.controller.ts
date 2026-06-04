@@ -38,14 +38,12 @@ export class PhotosController {
 
   @Get()
   async findAll(
-    @Req() req: any, 
+    @Req() req: any,
     @Query('search') search?: string,
   ): Promise<any[]> {
-    // If a token is present, Passport populates req.user. We extract it safely
     const userId = req.user?.userId ? Number(req.user.userId) : undefined;
     
-    // We pass the optional userId to the service
-    return await this.photosService.findAll(search, userId, req.user?.role);
+    return await this.photosService.findAll(search);
   }
 
   @UseGuards(JwtAuthGuard)

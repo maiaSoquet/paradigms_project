@@ -7,13 +7,18 @@ import {
 import { PrismaService } from '../prisma.service';
 import * as fs from 'node:fs';
 import { unlink } from 'node:fs/promises';
+import { InjectMetric } from '@willsoto/nestjs-prometheus';
+import { Counter } from 'prom-client';
 
 @Injectable()
 export class PhotosService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @InjectMetric('photo_uploads_total')
+    private readonly uploadCounter: Counter,
+  ) {}
 
-
-async findAll(search?: string, currentUserId?: number, userRole?: string) {
+  async findAll(search?: string, currentUserId?: number, userRole?: string) {
     const whereCondition: any = {};
 
     if (search && search.trim() !== '') {
@@ -42,15 +47,15 @@ async findAll(search?: string, currentUserId?: number, userRole?: string) {
   async findAllByUser(userId: number) {
     return this.prisma.photo.findMany({
       where: {
-        userId: userId, 
+        userId: userId,
       },
       orderBy: {
-        createdAt: 'desc', 
+        createdAt: 'desc',
       },
     });
   }
 
-async create(
+  async create(
     data: {
       title: string;
       description?: string;
@@ -83,6 +88,8 @@ async create(
       );
     }
 
+    this.uploadCounter.inc();
+
     return this.prisma.photo.create({
       data: {
         title: data.title,
@@ -101,12 +108,11 @@ async create(
     });
   }
 
-
   async updateMetadata(
     id: number,
     userId: number,
     userRole: string,
-    updateData: { description?: string; hashtags?: string[] }
+    updateData: { description?: string; hashtags?: string[] },
   ) {
     const photo = await this.prisma.photo.findUnique({
       where: { id },
@@ -117,7 +123,9 @@ async create(
     }
 
     if (userRole !== 'ADMIN' && photo.userId !== userId) {
-      throw new ForbiddenException('You are not authorized to modify this photo.');
+      throw new ForbiddenException(
+        'You are not authorized to modify this photo.',
+      );
     }
 
     return this.prisma.photo.update({
