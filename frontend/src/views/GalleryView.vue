@@ -18,7 +18,7 @@ interface Photo {
 }
 
 interface DecodedToken {
-  sub: number; // L'ID de l'utilisateur connecté
+  sub: number;
   email: string;
   role: string;
   package: string;
@@ -44,20 +44,16 @@ const searchQuery = ref('');
 const errorMessage = ref('');
 const successMessage = ref('');
 
-// Gestion des rôles et de l'utilisateur connecté
 const isAuthenticated = ref(!!localStorage.getItem('token'));
 const currentUserId = ref<number | null>(null);
 const currentUserRole = ref<string | null>(null);
 
-// Gestion du filtre d'affichage : 'ALL' ou 'MINE'
 const currentTab = ref<'ALL' | 'MINE'>('ALL');
 
-// Gestion de l'édition locale
 const editingPhotoId = ref<number | null>(null);
 const editDescription = ref('');
 const editHashtags = ref('');
 
-// Extraction des infos du token au démarrage
 const extractUserInfo = () => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -77,13 +73,12 @@ const fetchPhotos = async () => {
       params: { search: searchQuery.value },
     });
     photos.value = response.data;
-    console.log("Photos reçues du serveur :", response.data);
+    console.log("Photos received from server :", response.data);
   } catch (error: unknown) {
-    errorMessage.value = "Impossible to load photos.";
+    errorMessage.value = "failed to load photos.";
   }
 };
 
-// Pipeline fonctionnel de filtrage (Idéal pour l'Outcome O5)
 const displayedPhotos = computed(() => {
   if (currentTab.value === 'MINE' && currentUserId.value) {
     return photos.value.filter(photo => photo.userId === currentUserId.value);

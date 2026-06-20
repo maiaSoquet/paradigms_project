@@ -8,7 +8,7 @@ export class RegisterDto {
   @MinLength(6, { message: 'Password must be at least 6 characters long' })
   password!: string;
 
-  @IsNotEmpty({ message: 'Full name is required' }) // ✅ Sécurise la propriété pour le Whitelist Pipe
+  @IsNotEmpty({ message: 'Full name is required' })
   name!: string;
 
   role?: Role;

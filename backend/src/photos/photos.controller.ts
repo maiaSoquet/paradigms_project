@@ -42,7 +42,7 @@ export class PhotosController {
     @Query('search') search?: string,
   ): Promise<any[]> {
     const userId = req.user?.userId ? Number(req.user.userId) : undefined;
-    
+
     return await this.photosService.findAll(search);
   }
 
@@ -79,7 +79,7 @@ export class PhotosController {
     );
   }
 
-  @UseGuards(JwtAuthGuard) // Blindé : Seuls les connectés entrent ici
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(
     @Param('id') id: string,
@@ -93,7 +93,6 @@ export class PhotosController {
       body,
     );
   }
-  
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'USER')

@@ -28,11 +28,19 @@ describe('PhotosService', () => {
     },
   };
 
+  const mockUploadCounter = {
+    inc: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PhotosService,
         { provide: PrismaService, useValue: mockPrisma },
+        {
+          provide: 'PROM_METRIC_PHOTO_UPLOADS_TOTAL',
+          useValue: mockUploadCounter,
+        },
       ],
     }).compile();
 
